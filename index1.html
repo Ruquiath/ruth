@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energia Alerta</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f9;
+        margin: 0;
+        padding: 0;
+    }
+
+    header {
+        background:linear-gradient(#ff9800, #ff5722) ;
+        color: white;
+        text-align: center;
+        padding: 15px;
+        font-size: 22px;
+        font-weight: bold;
+        justify-content: space-between;
+        display: flex;
+    }
+
+    .container {
+        padding: 20px;
+        max-width: 500px;
+        margin: auto;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 8px;
+        margin: 8px 0 15px 0;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background-color: #ff9800;
+        color: white;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #e68900;
+    }
+
+    .report-list {
+        margin-top: 20px;
+    }
+
+    .report {
+        background: white;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .status {
+        font-weight: bold;
+        color: red;
+    }
+     a{
+        text-decoration-line: none;
+        text-decoration-color: white;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <a href="index4.html">⬅</a> 
+</div>
+<h3>  Reportar problema </h3>
+<img src="EUNICE-removebg-preview.png" alt="" width="7%">
+</header>
+
+<div class="container">
+
+    <h3>Reportar problema</h3>
+
+    <label>Nome</label>
+    <input type="text" id="nome">
+
+     <label>Numero de contador</label>
+    <input type="text" id="contador" placeholder="Digite o numero do  contador" maxlength="11" minlength="11" required>
+
+    <label>Confirmar Numero de contador</label>
+    <input type="text" id="contador" placeholder="Digite o numero do  contador" maxlength="11" minlength="11" required>
+
+
+
+    <label>Bairro</label>
+    <input type="text" id="bairro">
+
+   
+
+    <label>Tipo de Problema</label>
+    <select id="tipo">
+        <option>selecione</option>
+        <option>Falta de energia</option>
+        <option>Poste danificado</option>
+        <option>Cabo caído</option>
+        <option>Transformador com problema</option>
+        <option>Curto-circuito</option>
+        <option>Outro</option>
+    </select>
+
+    <label>Descrição</label>
+    <textarea id="descricao"></textarea>
+
+     <label>Foto (opcional)</label>
+    <input type="file" accept="image/*">
+
+    <button>Enviar Denúncia</button>
+
+    <div id="mensagem" style="margin-top:15px; padding:10px; border-radius:5px; display:none;"></div>
+
+
+</div>
+
+<script>
+
+document.querySelector("button").addEventListener("click", function(e){
+    e.preventDefault();
+
+    let mensagem = document.getElementById("mensagem");
+    mensagem.style.display = "none";
+
+    let nome = document.getElementById("nome").value.trim();
+    let contadores = document.querySelectorAll("#contador");
+    let contador1 = contadores[0].value.trim();
+    let contador2 = contadores[1].value.trim();
+    let bairro = document.getElementById("bairro").value.trim();
+    let tipo = document.getElementById("tipo").value;
+    let descricao = document.getElementById("descricao").value.trim();
+    let fotoInput = document.querySelector("input[type='file']");
+
+    if(nome === "") nome = "Anônimo";
+
+    // Validação contador
+    if(contador1.length !== 11 || !/^\d+$/.test(contador1)){
+        mostrarMensagem("O número do contador deve ter 11 dígitos numéricos.", "erro");
+        return;
+    }
+
+    if(contador1 !== contador2){
+        mostrarMensagem("Os números de contador não coincidem.", "erro");
+        return;
+    }
+
+    if(bairro === "" || descricao === ""){
+        mostrarMensagem("Preencha todos os campos obrigatórios.", "erro");
+        return;
+    }
+
+    let leitor = new FileReader();
+
+    if(fotoInput.files.length > 0){
+        leitor.onload = function(){
+            salvar(nome, contador1, bairro, tipo, descricao, leitor.result);
+        };
+        leitor.readAsDataURL(fotoInput.files[0]);
+    } else {
+        salvar(nome, contador1, bairro, tipo, descricao, null);
+    }
+
+});
+
+
+function salvar(nome, contador, bairro, tipo, descricao, foto){
+
+    let denuncias = JSON.parse(localStorage.getItem("denunciasEnergia")) || [];
+
+    let nova = {
+        nome: nome,
+        contador: contador,
+        bairro: bairro,
+        tipo: tipo,
+        descricao: descricao,
+        foto: foto,
+        status: "pendente",
+        data: new Date().toLocaleString()
+    };
+
+    denuncias.push(nova);
+    localStorage.setItem("denunciasEnergia", JSON.stringify(denuncias));
+
+    mostrarMensagem("Denúncia enviada com sucesso!", "sucesso");
+
+    // Limpar campos
+    document.getElementById("nome").value = "";
+    document.querySelectorAll("#contador")[0].value = "";
+    document.querySelectorAll("#contador")[1].value = "";
+    document.getElementById("bairro").value = "";
+    document.getElementById("descricao").value = "";
+    document.querySelector("input[type='file']").value = "";
+}
+
+
+function mostrarMensagem(texto, tipo){
+    let mensagem = document.getElementById("mensagem");
+
+    mensagem.style.display = "block";
+    mensagem.textContent = texto;
+
+    if(tipo === "erro"){
+        mensagem.style.backgroundColor = "#f8d7da";
+        mensagem.style.color = "#721c24";
+        mensagem.style.border = "1px solid #f5c6cb";
+    } else {
+        mensagem.style.backgroundColor = "#d4edda";
+        mensagem.style.color = "#155724";
+        mensagem.style.border = "1px solid #c3e6cb";
+    }
+}
+
+</script>
+
+
+</body>
+
+
+</html>

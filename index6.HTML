@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Mapa</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            justify-content: center;
+        }
+
+        /* HEADER */
+       header {
+        background: linear-gradient(to right, #ff9800, #ff5722);
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+
+        
+        
+    }
+
+        /* INPUT DE PESQUISA */
+        .pesquisa-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .pesquisa-container input {
+            width: 50%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        /* RESULTADOS */
+        .resultados {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        .campo {
+            width: 40%;
+        }
+
+        .titulo {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .box {
+            background-color: white;
+            height: 200px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            padding: 15px;
+            overflow-y: auto;
+        }
+        img{
+            height: 50px;
+
+            
+        }
+        
+        
+        .tu{
+            margin-right: 1250px;
+        
+            
+        }
+        .eu{
+            justify-content: center;
+        }
+        h2{
+            text-align: center;
+        }
+         a{
+        text-decoration-line: none;
+        text-decoration-color: white;
+    }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+     <header>
+    <div>
+        <a href="index4.html">⬅</a> 
+</div>
+<h3>  MAPA DE PROBLEMA </h3>
+<img src="EUNICE-removebg-preview.png" alt="" width="7%">
+</header>
+
+    <!-- INPUT DE PESQUISA -->
+    <div class="pesquisa-container">
+        <input type="text" placeholder="Pesquisar bairro...">
+    </div>
+
+    <!-- RESULTADOS -->
+    <div class="resultados">
+
+        <!-- CAMPO ESQUERDO -->
+        <div class="campo">
+            <div class="titulo">Bairro com problemas por resolver</div>
+            <div class="box">
+                <!-- Resultados aparecem aqui -->
+            </div>
+        </div>
+
+        <!-- CAMPO DIREITO -->
+        <div class="campo">
+            <div class="titulo">Bairros com problemas resolvidos</div>
+            <div class="box">
+                <!-- Resultados aparecem aqui -->
+            </div>
+        </div>
+
+    </div>
+    <script>
+
+let denuncias = JSON.parse(localStorage.getItem("denuncias")) || [];
+
+// Garantir que todas tenham status
+denuncias.forEach(d => {
+    if(!d.status){
+        d.status = "pendente";
+    }
+});
+
+localStorage.setItem("denuncias", JSON.stringify(denuncias));
+
+const caixas = document.querySelectorAll(".box");
+const caixaPendentes = caixas[0];
+const caixaResolvidos = caixas[1];
+
+const inputPesquisa = document.querySelector(".pesquisa-container input");
+
+function mostrarDenuncias(filtro=""){
+
+    caixaPendentes.innerHTML = "";
+    caixaResolvidos.innerHTML = "";
+
+    denuncias.forEach((d, index) => {
+
+        if(!d.bairro.toLowerCase().includes(filtro.toLowerCase())){
+            return;
+        }
+
+        let div = document.createElement("div");
+        div.style.marginBottom = "10px";
+        div.style.padding = "8px";
+        div.style.borderBottom = "1px solid #ddd";
+
+        div.innerHTML = `
+            <strong>${d.bairro}</strong><br>
+            Tipo: ${d.tipo}<br>
+            <small>${d.data}</small><br>
+        `;
+
+        if(d.status === "pendente"){
+
+            let botao = document.createElement("button");
+            botao.textContent = "Marcar como resolvido";
+            botao.style.marginTop = "5px";
+            botao.style.padding = "5px";
+            botao.style.borderRadius = "6px";
+            botao.style.border = "none";
+            botao.style.background = "#28a745";
+            botao.style.color = "white";
+            botao.style.cursor = "pointer";
+
+            botao.onclick = function(){
+                denuncias[index].status = "resolvido";
+                localStorage.setItem("denuncias", JSON.stringify(denuncias));
+                mostrarDenuncias(inputPesquisa.value);
+            };
+
+            div.appendChild(botao);
+            caixaPendentes.appendChild(div);
+
+        } else {
+            caixaResolvidos.appendChild(div);
+        }
+
+    });
+}
+
+inputPesquisa.addEventListener("input", function(){
+    mostrarDenuncias(this.value);
+});
+
+mostrarDenuncias();
+
+</script>
+
+
+</body>
+</html>
